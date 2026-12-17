@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DARK GAMMING – Grok AI</title>
+  <title>DARK GAMMING – Gemini AI</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
@@ -181,13 +181,10 @@
 
           <!-- Khung máy chơi game / màn hình mở màu trắng có tay cầm đen ở giữa -->
           <g class="console-body">
-            <!-- Cánh trái & độ dày 3D -->
             <path d="M9 27L28 31V55L9 51V27Z" fill="#FFFFFF" />
             <path d="M6 25L9 27V51L6 49V25Z" fill="#D8DEE9" />
-            <!-- Cánh phải & độ dày 3D -->
             <path d="M55 27L36 31V55L55 51V27Z" fill="#FFFFFF" />
             <path d="M58 25L55 27V51L58 49V25Z" fill="#D8DEE9" />
-            <!-- Đường gáy giữa -->
             <rect x="29.5" y="30" width="5" height="25" fill="#FFFFFF" />
 
             <!-- Tay cầm màu đen ở trung tâm -->
@@ -207,16 +204,19 @@
     </div>
 
     <div class="controls">
-      <select id="model-select" title="Chọn Model Grok">
-        <option value="grok-3-latest">grok-3-latest</option>
-        <option value="grok-3-mini-latest">grok-3-mini-latest</option>
-        <option value="grok-2-latest">grok-2-latest</option>
-        <option value="grok-2-vision-latest">grok-2-vision-latest</option>
+      <!-- Danh sách Model Google Gemini -->
+      <select id="model-select" title="Chọn Model Google Gemini">
+        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+        <option value="gemini-3.8-pro">gemini-3.8-pro</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh & Mạnh)</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro (Suy luận sâu)</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Siêu nhẹ)</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
       </select>
 
-      <input type="password" id="api-key" placeholder="Grok API Key (xai-...)" />
-      <button type="button" onclick="generateMockGrokKey()" title="Sinh chuỗi mẫu định dạng Grok (xai-...)">Tạo Key</button>
-      <button type="button" onclick="testGrokKey()" title="Kiểm tra key có gọi được API Grok thật không">Kiểm tra</button>
+      <input type="password" id="api-key" placeholder="Google Gemini API Key (AIza...)" />
+      <button type="button" onclick="generateMockGoogleKey()" title="Sinh chuỗi mẫu định dạng Google API Key (AIza...)">Tạo Key</button>
+      <button type="button" onclick="testGoogleKey()" title="Kiểm tra key có kết nối được Google Gemini API thật không">Kiểm tra</button>
       <button type="button" onclick="clearChat()">Xóa chat</button>
       <span id="key-status" class="key-status"></span>
     </div>
@@ -224,13 +224,13 @@
 
   <div id="chat-box">
     <div class="msg ai">
-      Chào mừng đến với <strong>DARK GAMMING</strong>! Dán <strong>Grok API Key</strong> (<code>xai-...</code>) của bạn ở góc trên để chat với Grok, bấm <strong>Tạo Key</strong> để sinh chuỗi mẫu định dạng <code>xai-...</code>, hoặc bấm <strong>Kiểm tra</strong> để xác thực key thật.
+      Chào mừng đến với <strong>DARK GAMMING</strong>! Dán <strong>Google Gemini API Key</strong> (<code>AIza...</code>) lấy từ <strong>Google AI Studio</strong> vào ô góc trên để trò chuyện với Gemini, bấm <strong>Tạo Key</strong> để sinh chuỗi mẫu định dạng <code>AIza...</code>, hoặc bấm <strong>Kiểm tra</strong> để xác thực key thật.
     </div>
   </div>
 
   <div class="input-area">
     <div class="input-wrap">
-      <input type="text" id="prompt" placeholder="Nhập câu hỏi cho Grok..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <input type="text" id="prompt" placeholder="Nhập câu hỏi cho Google Gemini..." onkeydown="if(event.key==='Enter') sendMessage()" />
       <button class="btn-send" onclick="sendMessage()">Gửi</button>
     </div>
   </div>
@@ -242,31 +242,32 @@
     const promptInput = document.getElementById('prompt');
     const keyStatus = document.getElementById('key-status');
 
-    apiKeyInput.value = localStorage.getItem('grok_api_key') || '';
+    // Lưu và khôi phục Google Gemini API Key
+    apiKeyInput.value = localStorage.getItem('google_gemini_api_key') || '';
     apiKeyInput.addEventListener('input', () => {
-      localStorage.setItem('grok_api_key', apiKeyInput.value.trim());
+      localStorage.setItem('google_gemini_api_key', apiKeyInput.value.trim());
       keyStatus.textContent = '';
     });
 
-    // Sinh chuỗi ngẫu nhiên theo định dạng xai-... (chỉ là chuỗi mẫu, không thay thế key thật từ xAI)
-    function generateMockGrokKey() {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    // Sinh chuỗi ngẫu nhiên theo đúng định dạng Google API Key (AIza + 35 ký tự)
+    function generateMockGoogleKey() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
       let randomPart = '';
-      const array = new Uint32Array(48);
+      const array = new Uint32Array(35);
       crypto.getRandomValues(array);
       for (let i = 0; i < array.length; i++) {
         randomPart += chars[array[i] % chars.length];
       }
-      const mockKey = `xai-${randomPart}`;
+      const mockKey = `AIza${randomPart}`;
       apiKeyInput.type = 'text';
       apiKeyInput.value = mockKey;
-      localStorage.setItem('grok_api_key', mockKey);
+      localStorage.setItem('google_gemini_api_key', mockKey);
       keyStatus.style.color = '#facc15';
       keyStatus.textContent = 'Key mẫu (test)';
     }
 
-    // Kiểm tra key thật với endpoint models của Grok (xAI)
-    async function testGrokKey() {
+    // Kiểm tra key thật với Google Gemini API
+    async function testGoogleKey() {
       const key = apiKeyInput.value.trim();
       if (!key) {
         keyStatus.style.color = '#f87171';
@@ -276,25 +277,21 @@
       keyStatus.style.color = '#94a3b8';
       keyStatus.textContent = 'Đang kiểm tra...';
       try {
-        const res = await fetch('https://api.x.ai/v1/models', {
-          headers: { 'Authorization': `Bearer ${key}` }
-        });
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
         if (res.ok) {
           keyStatus.style.color = '#4ade80';
-          keyStatus.textContent = 'Key Grok hợp lệ';
+          keyStatus.textContent = 'Key Google hợp lệ';
         } else {
           keyStatus.style.color = '#f87171';
           keyStatus.textContent = 'Key không hợp lệ';
         }
       } catch (e) {
         keyStatus.style.color = '#f87171';
-        keyStatus.textContent = 'Lỗi mạng/CORS';
+        keyStatus.textContent = 'Lỗi mạng';
       }
     }
 
-    let messages = [
-      { role: 'system', content: 'Bạn là trợ lý AI thông minh của DARK GAMMING. Trả lời rõ ràng, chính xác bằng tiếng Việt.' }
-    ];
+    let chatHistory = [];
 
     function appendMessage(role, text) {
       const div = document.createElement('div');
@@ -310,7 +307,7 @@
     }
 
     function clearChat() {
-      messages = [messages[0]];
+      chatHistory = [];
       chatBox.innerHTML = '<div class="msg ai">Đã xóa lịch sử trò chuyện.</div>';
     }
 
@@ -321,28 +318,35 @@
 
       if (!text) return;
       if (!apiKey) {
-        alert('Vui lòng nhập Grok API Key (xai-...) ở góc trên trước!');
+        alert('Vui lòng nhập Google Gemini API Key (bắt đầu bằng AIza...) ở góc trên trước!');
         apiKeyInput.focus();
         return;
       }
 
       promptInput.value = '';
       appendMessage('user', text);
-      messages.push({ role: 'user', content: text });
+      chatHistory.push({
+        role: 'user',
+        parts: [{ text: text }]
+      });
 
       const loadingDiv = appendMessage('ai', '_Đang suy nghĩ..._');
 
       try {
-        const response = await fetch('https://api.x.ai/v1/chat/completions', {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(endpoint, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            model: model,
-            messages: messages,
-            temperature: 0.7
+            systemInstruction: {
+              parts: [{ text: 'Bạn là trợ lý AI thông minh của DARK GAMMING. Trả lời rõ ràng, chính xác bằng tiếng Việt.' }]
+            },
+            contents: chatHistory,
+            generationConfig: {
+              temperature: 0.7
+            }
           })
         });
 
@@ -351,11 +355,15 @@
           throw new Error(data.error?.message || `Lỗi HTTP ${response.status}`);
         }
 
-        const reply = data.choices[0].message.content;
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Không nhận được phản hồi từ Gemini.';
         loadingDiv.innerHTML = marked.parse(reply);
-        messages.push({ role: 'assistant', content: reply });
+        chatHistory.push({
+          role: 'model',
+          parts: [{ text: reply }]
+        });
       } catch (err) {
-        loadingDiv.innerHTML = `<span style="color:#f87171;">Lỗi kết nối Grok API: ${err.message}</span>`;
+        chatHistory.pop();
+        loadingDiv.innerHTML = `<span style="color:#f87171;">Lỗi kết nối Google Gemini API: ${err.message}</span>`;
       }
     }
   </script>
