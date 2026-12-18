@@ -3,142 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DARK GAMMING – Gemini AI</title>
+  <title>DARK GAMMING – Grok AI</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131823;
-      --border: #232d42;
+      --bg-main: #090b10;
+      --bg-sidebar: #0e1118;
+      --bg-card: #131722;
+      --bg-input: #12151e;
+      --border: #22283a;
       --accent: #00f0ff;
-      --accent2: #7c3aed;
+      --accent-purple: #7c3aed;
       --text: #e2e8f0;
-      --muted: #94a3b8;
+      --muted: #8b95a8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
 
-    /* Header & Logo */
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      height: 100vh;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
+      overflow: hidden;
     }
-    .brand {
+
+    /* Sidebar bên trái */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 1.25rem;
+      gap: 10px;
       font-weight: 800;
-      letter-spacing: 1px;
+      font-size: 1.05rem;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      padding-bottom: 6px;
+    }
+    .sidebar-brand span { color: #fff; }
+
+    .btn-new-chat {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent-purple), #4f46e5);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .btn-new-chat:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .sidebar-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .sidebar-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .history-title {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-top: 6px;
+      padding: 0 4px;
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-empty {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 8px 6px;
+      font-style: italic;
+    }
+    .history-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: 0.15s;
+    }
+    .history-item:hover, .history-item.active {
+      background: var(--bg-card);
+      border-color: var(--border);
       color: var(--accent);
     }
-    .brand span { color: #fff; }
 
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      margin-right: 6px;
+    }
+    .status-dot.ok { background: #22c55e; }
+
+    /* Khu vực chính bên phải */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      height: 58px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 17, 24, 0.85);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select, .top-btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus, .top-btn:hover { border-color: var(--accent); }
+    .top-btn.accent {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: rgba(0, 240, 255, 0.35);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Vùng chat & màn hình chào */
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .welcome {
+      margin: auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 520px;
+    }
+    .welcome h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+    .welcome h1 span { color: var(--accent); }
+    .welcome p { color: var(--muted); font-size: 0.96rem; line-height: 1.5; }
+
+    /* Logo SVG động */
     .logo-box {
-      width: 48px;
-      height: 48px;
-      background: #000000;
+      width: 44px;
+      height: 44px;
+      background: #000;
       border: 1px solid #2b3344;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
     }
-
-    /* Animation cho Logo Hố Đen + Máy Chơi Game */
-    .bh-disk {
-      transform-origin: 32px 14px;
-      animation: diskSpin 6s linear infinite;
+    .logo-box.lg {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.2);
     }
-    .bh-core {
-      transform-origin: 32px 14px;
-      animation: corePulse 2.4s ease-in-out infinite;
-    }
-    .console-body {
-      transform-origin: 32px 41px;
-      animation: consoleFloat 3.2s ease-in-out infinite;
-    }
-
+    .bh-disk { transform-origin: 32px 14px; animation: diskSpin 6s linear infinite; }
+    .bh-core { transform-origin: 32px 14px; animation: corePulse 2.4s ease-in-out infinite; }
+    .console-body { transform-origin: 32px 41px; animation: consoleFloat 3.2s ease-in-out infinite; }
     @keyframes diskSpin {
       0%   { transform: rotate(-10deg) scale(1); }
       50%  { transform: rotate(-10deg) scale(1.06); }
       100% { transform: rotate(-10deg) scale(1); }
     }
     @keyframes corePulse {
-      0%, 100% { filter: drop-shadow(0 0 2px #ffffff); transform: scale(1); }
-      50%      { filter: drop-shadow(0 0 6px #ffffff); transform: scale(1.08); }
+      0%, 100% { filter: drop-shadow(0 0 2px #fff); transform: scale(1); }
+      50%      { filter: drop-shadow(0 0 6px #00f0ff); transform: scale(1.08); }
     }
     @keyframes consoleFloat {
       0%, 100% { transform: translateY(0px); }
       50%      { transform: translateY(-1.5px); }
     }
 
-    /* Controls */
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input, button {
-      background: #0d111a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 11px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      outline: none;
-    }
-    select:focus, input:focus { border-color: var(--accent); }
-    button { cursor: pointer; font-weight: 600; transition: 0.2s; }
-    button:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-send {
-      background: var(--accent);
-      color: #05080d;
-      border: none;
-      padding: 10px 18px;
-    }
-    .btn-send:hover { opacity: 0.9; color: #05080d; }
-    .key-status {
-      font-size: 0.8rem;
-      color: var(--muted);
-      padding: 0 4px;
-    }
-
-    /* Chat Area */
-    #chat-box {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-width: 900px;
+    /* Tin nhắn */
+    .messages {
+      max-width: 860px;
       width: 100%;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
     .msg {
       padding: 14px 18px;
-      border-radius: 12px;
-      line-height: 1.6;
+      border-radius: 14px;
+      line-height: 1.65;
       max-width: 85%;
       word-wrap: break-word;
+      font-size: 0.94rem;
     }
     .msg.user {
-      background: #1a2234;
-      border: 1px solid #2b3854;
       align-self: flex-end;
+      background: #1a2133;
+      border: 1px solid #2b3854;
     }
     .msg.ai {
-      background: var(--panel);
-      border: 1px solid var(--border);
       align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .msg.ai .sender {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
     }
     .msg.ai pre {
-      background: #070a0f;
+      background: #07090e;
       padding: 12px;
       border-radius: 8px;
       overflow-x: auto;
@@ -149,223 +291,450 @@
     .msg.ai p { margin-bottom: 8px; }
     .msg.ai p:last-child { margin-bottom: 0; }
 
-    /* Input Bar */
-    .input-area {
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      padding: 14px 20px;
-    }
-    .input-wrap {
-      max-width: 900px;
-      margin: 0 auto;
+    /* Thanh nhập tin nhắn phía dưới */
+    .composer-wrap {
+      padding: 12px 20px 18px;
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
-    #prompt { flex: 1; padding: 12px 14px; font-size: 0.95rem; }
+    .composer {
+      max-width: 860px;
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.1); }
+    .composer textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.95rem;
+      resize: none;
+      min-height: 28px;
+      max-height: 150px;
+      line-height: 1.5;
+    }
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .composer-tools { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pill-btn:hover, .pill-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #05080d;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .send-btn:hover { opacity: 0.9; transform: scale(1.04); }
+    .hint { font-size: 0.74rem; color: var(--muted); }
+
+    /* Modal quản lý Grok API Key */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h2 { font-size: 1.1rem; color: var(--accent); }
+    .modal p { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .modal input {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      outline: none;
+    }
+    .modal input:focus { border-color: var(--accent); }
+    .modal-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .modal-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-btn.primary {
+      background: var(--accent);
+      color: #05080d;
+      border: none;
+    }
+    #key-status { font-size: 0.82rem; min-height: 18px; }
+
+    @media (max-width: 720px) {
+      .sidebar { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <div class="logo-box" title="DARK GAMMING Studio">
-        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Hố đen nhỏ trên đầu -->
-          <g class="bh-disk">
-            <ellipse cx="32" cy="14" rx="22" ry="4.2" stroke="#FFFFFF" stroke-width="2.2" opacity="0.85" />
-            <ellipse cx="32" cy="14" rx="15" ry="2.6" stroke="#FFFFFF" stroke-width="1.4" opacity="0.55" />
-          </g>
-          <g class="bh-core">
-            <circle cx="32" cy="14" r="6.8" fill="#000000" stroke="#FFFFFF" stroke-width="3.2" />
-          </g>
-
-          <!-- Khung máy chơi game / màn hình mở màu trắng có tay cầm đen ở giữa -->
-          <g class="console-body">
-            <path d="M9 27L28 31V55L9 51V27Z" fill="#FFFFFF" />
-            <path d="M6 25L9 27V51L6 49V25Z" fill="#D8DEE9" />
-            <path d="M55 27L36 31V55L55 51V27Z" fill="#FFFFFF" />
-            <path d="M58 25L55 27V51L58 49V25Z" fill="#D8DEE9" />
-            <rect x="29.5" y="30" width="5" height="25" fill="#FFFFFF" />
-
-            <!-- Tay cầm màu đen ở trung tâm -->
-            <path d="M22 36H42C44.8 36 46.8 38.2 47.4 41.5L48.2 45.8C48.6 47.9 47 49.8 44.8 49.8C43.5 49.8 42.3 49.1 41.7 48L40.2 45.2H23.8L22.3 48C21.7 49.1 20.5 49.8 19.2 49.8C17 49.8 15.4 47.9 15.8 45.8L16.6 41.5C17.2 38.2 19.2 36 22 36Z" fill="#000000" />
-            <!-- D-Pad trái -->
-            <rect x="21.5" y="39.5" width="1.6" height="4.8" rx="0.5" fill="#FFFFFF" />
-            <rect x="19.9" y="41.1" width="4.8" height="1.6" rx="0.5" fill="#FFFFFF" />
-            <!-- Nút bấm phải -->
-            <circle cx="41.8" cy="40.2" r="1.1" fill="#FFFFFF" />
-            <circle cx="43.6" cy="41.9" r="1.1" fill="#FFFFFF" />
-            <circle cx="41.8" cy="43.6" r="1.1" fill="#FFFFFF" />
-            <circle cx="40" cy="41.9" r="1.1" fill="#FFFFFF" />
-          </g>
-        </svg>
-      </div>
+  <!-- Sidebar trái -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-box" id="logo-sm"></div>
       <div>DARK <span>GAMMING</span></div>
     </div>
 
-    <div class="controls">
-      <!-- Danh sách Model Google Gemini -->
-      <select id="model-select" title="Chọn Model Google Gemini">
-        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-        <option value="gemini-3.8-pro">gemini-3.8-pro</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh & Mạnh)</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro (Suy luận sâu)</option>
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Siêu nhẹ)</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-      </select>
+    <button class="btn-new-chat" onclick="newChat()">+ Cuộc trò chuyện mới</button>
+    <button class="sidebar-btn" onclick="openApiModal()">&lt;/&gt; API Developer</button>
 
-      <input type="password" id="api-key" placeholder="Google Gemini API Key (AIza...)" />
-      <button type="button" onclick="generateMockGoogleKey()" title="Sinh chuỗi mẫu định dạng Google API Key (AIza...)">Tạo Key</button>
-      <button type="button" onclick="testGoogleKey()" title="Kiểm tra key có kết nối được Google Gemini API thật không">Kiểm tra</button>
-      <button type="button" onclick="clearChat()">Xóa chat</button>
-      <span id="key-status" class="key-status"></span>
+    <div class="history-title">Lịch sử trò chuyện</div>
+    <div class="history-list" id="history-list">
+      <div class="history-empty">Chưa có cuộc trò chuyện nào</div>
     </div>
-  </header>
 
-  <div id="chat-box">
-    <div class="msg ai">
-      Chào mừng đến với <strong>DARK GAMMING</strong>! Dán <strong>Google Gemini API Key</strong> (<code>AIza...</code>) lấy từ <strong>Google AI Studio</strong> vào ô góc trên để trò chuyện với Gemini, bấm <strong>Tạo Key</strong> để sinh chuỗi mẫu định dạng <code>AIza...</code>, hoặc bấm <strong>Kiểm tra</strong> để xác thực key thật.
+    <div class="sidebar-footer">
+      <div><span class="status-dot" id="status-dot"></span><span id="status-label">Chưa có key</span></div>
+      <button class="pill-btn" onclick="openApiModal()">Cài đặt</button>
     </div>
-  </div>
+  </aside>
 
-  <div class="input-area">
-    <div class="input-wrap">
-      <input type="text" id="prompt" placeholder="Nhập câu hỏi cho Google Gemini..." onkeydown="if(event.key==='Enter') sendMessage()" />
-      <button class="btn-send" onclick="sendMessage()">Gửi</button>
+  <!-- Nội dung chính -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <select id="model-select" title="Chọn Model Grok">
+          <option value="grok-3-latest">Grok 3 Latest</option>
+          <option value="grok-3-mini-latest">Grok 3 Mini</option>
+          <option value="grok-2-latest">Grok 2 Latest</option>
+          <option value="grok-2-vision-latest">Grok 2 Vision</option>
+        </select>
+      </div>
+      <div class="topbar-right">
+        <button class="top-btn accent" onclick="openApiModal()">Grok API Key</button>
+        <button class="top-btn" onclick="clearAllHistory()">Xóa lịch sử</button>
+      </div>
+    </header>
+
+    <section class="chat-container" id="chat-container">
+      <div class="welcome" id="welcome-screen">
+        <div class="logo-box lg" id="logo-lg"></div>
+        <h1><span>DARK GAMMING</span> Ready</h1>
+        <p>Trợ lý AI chạy trên Grok (xAI). Hãy bắt đầu trò chuyện hoặc mở mục API Developer để nhập API key.</p>
+      </div>
+      <div class="messages" id="messages"></div>
+    </section>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Nhập tin nhắn..." onkeydown="handleKeyDown(event)"></textarea>
+        <div class="composer-actions">
+          <div class="composer-tools">
+            <button class="pill-btn" id="agent-btn" onclick="toggleAgent()">Agent: <span id="agent-state">TẮT</span></button>
+          </div>
+          <button class="send-btn" onclick="sendMessage()" title="Gửi tin nhắn">➤</button>
+        </div>
+      </div>
+      <div class="hint">Shift + Enter để xuống dòng • Kết nối trực tiếp Grok API (xAI)</div>
+    </div>
+  </main>
+
+  <!-- Modal API Developer -->
+  <div class="modal-backdrop" id="api-modal">
+    <div class="modal">
+      <h2>Cấu hình Grok API Key (xAI)</h2>
+      <p>Nhập API key thật bắt đầu bằng <code>xai-...</code> từ <strong>console.x.ai</strong>. Key chỉ được lưu cục bộ trên trình duyệt của bạn.</p>
+      <input type="password" id="api-key-input" placeholder="Dán Grok API Key (xai-...)" />
+      <div id="key-status"></div>
+      <div class="modal-row">
+        <button class="modal-btn" onclick="generateMockKey()">Tạo Key mẫu</button>
+        <button class="modal-btn" onclick="testGrokKey()">Kiểm tra Key</button>
+      </div>
+      <div class="modal-row">
+        <button class="modal-btn primary" onclick="saveAndCloseModal()">Lưu &amp; Đóng</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const chatBox = document.getElementById('chat-box');
-    const apiKeyInput = document.getElementById('api-key');
-    const modelSelect = document.getElementById('model-select');
-    const promptInput = document.getElementById('prompt');
+    // Render logo SVG động dùng chung cho sidebar và màn hình chào
+    const logoSvg = (size) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="bh-disk">
+          <ellipse cx="32" cy="14" rx="22" ry="4.2" stroke="#FFFFFF" stroke-width="2.2" opacity="0.85" />
+          <ellipse cx="32" cy="14" rx="15" ry="2.6" stroke="#FFFFFF" stroke-width="1.4" opacity="0.55" />
+        </g>
+        <g class="bh-core">
+          <circle cx="32" cy="14" r="6.8" fill="#000000" stroke="#FFFFFF" stroke-width="3.2" />
+        </g>
+        <g class="console-body">
+          <path d="M9 27L28 31V55L9 51V27Z" fill="#FFFFFF" />
+          <path d="M6 25L9 27V51L6 49V25Z" fill="#D8DEE9" />
+          <path d="M55 27L36 31V55L55 51V27Z" fill="#FFFFFF" />
+          <path d="M58 25L55 27V51L58 49V25Z" fill="#D8DEE9" />
+          <rect x="29.5" y="30" width="5" height="25" fill="#FFFFFF" />
+          <path d="M22 36H42C44.8 36 46.8 38.2 47.4 41.5L48.2 45.8C48.6 47.9 47 49.8 44.8 49.8C43.5 49.8 42.3 49.1 41.7 48L40.2 45.2H23.8L22.3 48C21.7 49.1 20.5 49.8 19.2 49.8C17 49.8 15.4 47.9 15.8 45.8L16.6 41.5C17.2 38.2 19.2 36 22 36Z" fill="#000000" />
+          <rect x="21.5" y="39.5" width="1.6" height="4.8" rx="0.5" fill="#FFFFFF" />
+          <rect x="19.9" y="41.1" width="4.8" height="1.6" rx="0.5" fill="#FFFFFF" />
+          <circle cx="41.8" cy="40.2" r="1.1" fill="#FFFFFF" />
+          <circle cx="43.6" cy="41.9" r="1.1" fill="#FFFFFF" />
+          <circle cx="41.8" cy="43.6" r="1.1" fill="#FFFFFF" />
+          <circle cx="40" cy="41.9" r="1.1" fill="#FFFFFF" />
+        </g>
+      </svg>`;
+    document.getElementById('logo-sm').innerHTML = logoSvg(36);
+    document.getElementById('logo-lg').innerHTML = logoSvg(66);
+
+    const apiKeyInput = document.getElementById('api-key-input');
     const keyStatus = document.getElementById('key-status');
+    const statusDot = document.getElementById('status-dot');
+    const statusLabel = document.getElementById('status-label');
+    const promptEl = document.getElementById('prompt');
+    const messagesEl = document.getElementById('messages');
+    const welcomeEl = document.getElementById('welcome-screen');
+    const historyListEl = document.getElementById('history-list');
 
-    // Lưu và khôi phục Google Gemini API Key
-    apiKeyInput.value = localStorage.getItem('google_gemini_api_key') || '';
-    apiKeyInput.addEventListener('input', () => {
-      localStorage.setItem('google_gemini_api_key', apiKeyInput.value.trim());
-      keyStatus.textContent = '';
-    });
+    let agentMode = false;
+    let chats = JSON.parse(localStorage.getItem('dg_chats') || '[]');
+    let currentChatId = null;
 
-    // Sinh chuỗi ngẫu nhiên theo đúng định dạng Google API Key (AIza + 35 ký tự)
-    function generateMockGoogleKey() {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-      let randomPart = '';
-      const array = new Uint32Array(35);
-      crypto.getRandomValues(array);
-      for (let i = 0; i < array.length; i++) {
-        randomPart += chars[array[i] % chars.length];
+    function updateKeyBadge() {
+      const k = (localStorage.getItem('grok_api_key') || '').trim();
+      if (k) {
+        statusDot.classList.add('ok');
+        statusLabel.textContent = 'Đã lưu key';
+      } else {
+        statusDot.classList.remove('ok');
+        statusLabel.textContent = 'Chưa có key';
       }
-      const mockKey = `AIza${randomPart}`;
-      apiKeyInput.type = 'text';
-      apiKeyInput.value = mockKey;
-      localStorage.setItem('google_gemini_api_key', mockKey);
-      keyStatus.style.color = '#facc15';
-      keyStatus.textContent = 'Key mẫu (test)';
+    }
+    updateKeyBadge();
+
+    function openApiModal() {
+      apiKeyInput.value = localStorage.getItem('grok_api_key') || '';
+      keyStatus.textContent = '';
+      document.getElementById('api-modal').classList.add('open');
+    }
+    function saveAndCloseModal() {
+      localStorage.setItem('grok_api_key', apiKeyInput.value.trim());
+      updateKeyBadge();
+      document.getElementById('api-modal').classList.remove('open');
     }
 
-    // Kiểm tra key thật với Google Gemini API
-    async function testGoogleKey() {
+    function generateMockKey() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const arr = new Uint32Array(48);
+      crypto.getRandomValues(arr);
+      let s = '';
+      for (let i = 0; i < arr.length; i++) s += chars[arr[i] % chars.length];
+      apiKeyInput.type = 'text';
+      apiKeyInput.value = 'xai-' + s;
+      keyStatus.style.color = '#facc15';
+      keyStatus.textContent = 'Đã sinh key mẫu (chỉ dùng để test giao diện).';
+    }
+
+    async function testGrokKey() {
       const key = apiKeyInput.value.trim();
       if (!key) {
         keyStatus.style.color = '#f87171';
-        keyStatus.textContent = 'Chưa có key';
+        keyStatus.textContent = 'Vui lòng nhập API key trước.';
         return;
       }
       keyStatus.style.color = '#94a3b8';
-      keyStatus.textContent = 'Đang kiểm tra...';
+      keyStatus.textContent = 'Đang kiểm tra kết nối...';
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const res = await fetch('https://api.x.ai/v1/models', {
+          headers: { 'Authorization': `Bearer ${key}` }
+        });
         if (res.ok) {
           keyStatus.style.color = '#4ade80';
-          keyStatus.textContent = 'Key Google hợp lệ';
+          keyStatus.textContent = 'Key Grok hợp lệ!';
         } else {
           keyStatus.style.color = '#f87171';
-          keyStatus.textContent = 'Key không hợp lệ';
+          keyStatus.textContent = 'Key không hợp lệ hoặc đã hết hạn.';
         }
       } catch (e) {
         keyStatus.style.color = '#f87171';
-        keyStatus.textContent = 'Lỗi mạng';
+        keyStatus.textContent = 'Lỗi mạng hoặc CORS.';
       }
     }
 
-    let chatHistory = [];
+    function toggleAgent() {
+      agentMode = !agentMode;
+      document.getElementById('agent-state').textContent = agentMode ? 'BẬT' : 'TẮT';
+      document.getElementById('agent-btn').classList.toggle('active', agentMode);
+    }
 
-    function appendMessage(role, text) {
+    function saveChats() {
+      localStorage.setItem('dg_chats', JSON.stringify(chats));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (chats.length === 0) {
+        historyListEl.innerHTML = '<div class="history-empty">Chưa có cuộc trò chuyện nào</div>';
+        return;
+      }
+      historyListEl.innerHTML = '';
+      chats.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'history-item' + (c.id === currentChatId ? ' active' : '');
+        div.textContent = c.title || 'Cuộc trò chuyện mới';
+        div.onclick = () => loadChat(c.id);
+        historyListEl.appendChild(div);
+      });
+    }
+
+    function newChat() {
+      currentChatId = null;
+      messagesEl.innerHTML = '';
+      welcomeEl.style.display = 'flex';
+      renderHistory();
+    }
+
+    function clearAllHistory() {
+      if (!confirm('Xóa toàn bộ lịch sử trò chuyện?')) return;
+      chats = [];
+      saveChats();
+      newChat();
+    }
+
+    function loadChat(id) {
+      const chat = chats.find(c => c.id === id);
+      if (!chat) return;
+      currentChatId = id;
+      welcomeEl.style.display = 'none';
+      messagesEl.innerHTML = '';
+      chat.messages.forEach(m => {
+        if (m.role !== 'system') appendMessageUI(m.role === 'assistant' ? 'ai' : 'user', m.content);
+      });
+      renderHistory();
+    }
+
+    function appendMessageUI(role, text) {
+      welcomeEl.style.display = 'none';
       const div = document.createElement('div');
       div.className = `msg ${role}`;
       if (role === 'ai') {
-        div.innerHTML = marked.parse(text);
+        div.innerHTML = `<div class="sender">DARK GAMMING (Grok)</div><div class="content">${marked.parse(text)}</div>`;
       } else {
         div.textContent = text;
       }
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
+      messagesEl.appendChild(div);
+      const container = document.getElementById('chat-container');
+      container.scrollTop = container.scrollHeight;
       return div;
     }
 
-    function clearChat() {
-      chatHistory = [];
-      chatBox.innerHTML = '<div class="msg ai">Đã xóa lịch sử trò chuyện.</div>';
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
     }
 
     async function sendMessage() {
-      const text = promptInput.value.trim();
-      const apiKey = apiKeyInput.value.trim();
-      const model = modelSelect.value;
-
+      const text = promptEl.value.trim();
       if (!text) return;
+
+      const apiKey = (localStorage.getItem('grok_api_key') || '').trim();
       if (!apiKey) {
-        alert('Vui lòng nhập Google Gemini API Key (bắt đầu bằng AIza...) ở góc trên trước!');
-        apiKeyInput.focus();
+        openApiModal();
         return;
       }
 
-      promptInput.value = '';
-      appendMessage('user', text);
-      chatHistory.push({
-        role: 'user',
-        parts: [{ text: text }]
-      });
+      if (!currentChatId) {
+        currentChatId = Date.now().toString();
+        const sysPrompt = agentMode
+          ? 'Bạn là trợ lý AI chuyên sâu (chế độ Agent) của DARK GAMMING. Hãy suy luận từng bước và trả lời chi tiết bằng tiếng Việt.'
+          : 'Bạn là trợ lý AI của DARK GAMMING. Trả lời rõ ràng, ngắn gọn, chính xác bằng tiếng Việt.';
+        chats.unshift({
+          id: currentChatId,
+          title: text.slice(0, 32),
+          messages: [{ role: 'system', content: sysPrompt }]
+        });
+      }
 
-      const loadingDiv = appendMessage('ai', '_Đang suy nghĩ..._');
+      const chat = chats.find(c => c.id === currentChatId);
+      promptEl.value = '';
+      appendMessageUI('user', text);
+      chat.messages.push({ role: 'user', content: text });
+      saveChats();
+
+      const loadingDiv = appendMessageUI('ai', '_Đang suy nghĩ..._');
+      const model = document.getElementById('model-select').value;
 
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(endpoint, {
+        const res = await fetch('https://api.x.ai/v1/chat/completions', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
           },
           body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: 'Bạn là trợ lý AI thông minh của DARK GAMMING. Trả lời rõ ràng, chính xác bằng tiếng Việt.' }]
-            },
-            contents: chatHistory,
-            generationConfig: {
-              temperature: 0.7
-            }
+            model: model,
+            messages: chat.messages,
+            temperature: 0.7
           })
         });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `Lỗi HTTP ${res.status}`);
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || `Lỗi HTTP ${response.status}`);
-        }
-
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Không nhận được phản hồi từ Gemini.';
-        loadingDiv.innerHTML = marked.parse(reply);
-        chatHistory.push({
-          role: 'model',
-          parts: [{ text: reply }]
-        });
+        const reply = data.choices[0].message.content;
+        loadingDiv.querySelector('.content').innerHTML = marked.parse(reply);
+        chat.messages.push({ role: 'assistant', content: reply });
+        saveChats();
       } catch (err) {
-        chatHistory.pop();
-        loadingDiv.innerHTML = `<span style="color:#f87171;">Lỗi kết nối Google Gemini API: ${err.message}</span>`;
+        loadingDiv.querySelector('.content').innerHTML = `<span style="color:#f87171;">Lỗi kết nối Grok API: ${err.message}</span>`;
       }
     }
+
+    renderHistory();
   </script>
 </body>
 </html>
