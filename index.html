@@ -177,6 +177,7 @@
       font-size: 0.84rem;
       outline: none;
       cursor: pointer;
+      max-width: 260px;
     }
     select:focus, .top-btn:hover { border-color: var(--accent); }
     .top-btn.accent {
@@ -449,12 +450,13 @@
     <header class="topbar">
       <div class="topbar-left">
         <select id="model-select" title="Chọn Model trên Groq">
-          <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile</option>
-          <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
-          <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 Distill 70B</option>
-          <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
-          <option value="gemma2-9b-it">Gemma 2 9B</option>
+          <optgroup label="Reasoning / Function Calling">
+            <option value="qwen/qwen3.8-27b">Qwen 3.8 27B (qwen/qwen3.8-27b)</option>
+            <option value="openai/gpt-oss-120b">GPT OSS 120B (openai/gpt-oss-120b)</option>
+            <option value="openai/gpt-oss-20b">GPT OSS 20B (openai/gpt-oss-20b)</option>
+          </optgroup>
         </select>
+        <button class="top-btn" onclick="fetchGroqModels(null, true)" title="Lấy danh sách model thật từ Groq API">Tải Model</button>
       </div>
       <div class="topbar-right">
         <button class="top-btn accent" onclick="openApiModal()">Groq API Key</button>
@@ -494,7 +496,7 @@
       <div id="key-status"></div>
       <div class="modal-row">
         <button class="modal-btn" onclick="generateMockKey()">Tạo Key mẫu</button>
-        <button class="modal-btn" onclick="testGroqKey()">Kiểm tra Key</button>
+        <button class="modal-btn" onclick="testGroqKey()">Kiểm tra &amp; Tải Model</button>
       </div>
       <div class="modal-row">
         <button class="modal-btn primary" onclick="saveAndCloseModal()">Lưu &amp; Đóng</button>
@@ -539,6 +541,7 @@
     const messagesEl = document.getElementById('messages');
     const welcomeEl = document.getElementById('welcome-screen');
     const historyListEl = document.getElementById('history-list');
+    const modelSelect = document.getElementById('model-select');
 
     let agentMode = false;
     let chats = JSON.parse(localStorage.getItem('dg_chats') || '[]');
@@ -579,6 +582,46 @@
       keyStatus.textContent = 'Đã sinh key mẫu (chỉ dùng để test giao diện).';
     }
 
+    // Lấy danh sách model thực tế từ Groq API và đổ vào ô chọn model
+    async function fetchGroqModels(customKey = null, notifyAlert = false) {
+      const key = (customKey ?? localStorage.getItem('groq_api_key') ?? '').trim();
+      if (!key) {
+        if (notifyAlert) openApiModal();
+        return { ok: false, reason: 'Chưa có API key.' };
+      }
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/models', {
+          headers: { 'Authorization': `Bearer ${key}` }
+        });
+        if (!res.ok) {
+          return { ok: false, reason: 'Key không hợp lệ hoặc đã hết hạn.' };
+        }
+        const data = await res.json();
+        const models = (data.data || []).map(m => m.id).filter(Boolean).sort();
+        if (models.length > 0) {
+          const previousVal = modelSelect.value;
+          modelSelect.innerHTML = '';
+          const grp = document.createElement('optgroup');
+          grp.label = `Models từ Groq (${models.length})`;
+          models.forEach(id => {
+            const opt = document.createElement('option');
+            opt.value = id;
+            opt.textContent = id;
+            grp.appendChild(opt);
+          });
+          modelSelect.appendChild(grp);
+          if (models.includes(previousVal)) {
+            modelSelect.value = previousVal;
+          } else if (models.includes('qwen/qwen3.8-27b')) {
+            modelSelect.value = 'qwen/qwen3.8-27b';
+          }
+        }
+        return { ok: true, count: models.length };
+      } catch (e) {
+        return { ok: false, reason: 'Lỗi mạng hoặc CORS.' };
+      }
+    }
+
     async function testGroqKey() {
       const key = apiKeyInput.value.trim();
       if (!key) {
@@ -587,21 +630,16 @@
         return;
       }
       keyStatus.style.color = '#94a3b8';
-      keyStatus.textContent = 'Đang kiểm tra kết nối...';
-      try {
-        const res = await fetch('https://api.groq.com/openai/v1/models', {
-          headers: { 'Authorization': `Bearer ${key}` }
-        });
-        if (res.ok) {
-          keyStatus.style.color = '#4ade80';
-          keyStatus.textContent = 'Key Groq hợp lệ!';
-        } else {
-          keyStatus.style.color = '#f87171';
-          keyStatus.textContent = 'Key không hợp lệ hoặc đã hết hạn.';
-        }
-      } catch (e) {
+      keyStatus.textContent = 'Đang kiểm tra kết nối & tải model...';
+      const result = await fetchGroqModels(key, false);
+      if (result.ok) {
+        localStorage.setItem('groq_api_key', key);
+        updateKeyBadge();
+        keyStatus.style.color = '#4ade80';
+        keyStatus.textContent = `Key Groq hợp lệ! Đã cập nhật ${result.count} model.`;
+      } else {
         keyStatus.style.color = '#f87171';
-        keyStatus.textContent = 'Lỗi mạng hoặc CORS.';
+        keyStatus.textContent = result.reason;
       }
     }
 
@@ -708,7 +746,7 @@
       saveChats();
 
       const loadingDiv = appendMessageUI('ai', '_Đang suy nghĩ..._');
-      const model = document.getElementById('model-select').value;
+      const model = modelSelect.value;
 
       try {
         const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -736,6 +774,7 @@
     }
 
     renderHistory();
+    fetchGroqModels(null, false);
   </script>
 </body>
 </html>
