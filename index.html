@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DARK GAMMING – Grok AI</title>
+  <title>DARK GAMMING – Groq AI</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
@@ -363,7 +363,7 @@
     .send-btn:hover { opacity: 0.9; transform: scale(1.04); }
     .hint { font-size: 0.74rem; color: var(--muted); }
 
-    /* Modal quản lý Grok API Key */
+    /* Modal quản lý Groq API Key */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -448,15 +448,16 @@
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <select id="model-select" title="Chọn Model Grok">
-          <option value="grok-3-latest">Grok 3 Latest</option>
-          <option value="grok-3-mini-latest">Grok 3 Mini</option>
-          <option value="grok-2-latest">Grok 2 Latest</option>
-          <option value="grok-2-vision-latest">Grok 2 Vision</option>
+        <select id="model-select" title="Chọn Model trên Groq">
+          <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile</option>
+          <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
+          <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 Distill 70B</option>
+          <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+          <option value="gemma2-9b-it">Gemma 2 9B</option>
         </select>
       </div>
       <div class="topbar-right">
-        <button class="top-btn accent" onclick="openApiModal()">Grok API Key</button>
+        <button class="top-btn accent" onclick="openApiModal()">Groq API Key</button>
         <button class="top-btn" onclick="clearAllHistory()">Xóa lịch sử</button>
       </div>
     </header>
@@ -465,7 +466,7 @@
       <div class="welcome" id="welcome-screen">
         <div class="logo-box lg" id="logo-lg"></div>
         <h1><span>DARK GAMMING</span> Ready</h1>
-        <p>Trợ lý AI chạy trên Grok (xAI). Hãy bắt đầu trò chuyện hoặc mở mục API Developer để nhập API key.</p>
+        <p>Trợ lý AI tốc độ cao chạy trên nền tảng Groq. Hãy bắt đầu trò chuyện hoặc mở mục API Developer để nhập API key.</p>
       </div>
       <div class="messages" id="messages"></div>
     </section>
@@ -480,20 +481,20 @@
           <button class="send-btn" onclick="sendMessage()" title="Gửi tin nhắn">➤</button>
         </div>
       </div>
-      <div class="hint">Shift + Enter để xuống dòng • Kết nối trực tiếp Grok API (xAI)</div>
+      <div class="hint">Shift + Enter để xuống dòng • Kết nối trực tiếp Groq API (api.groq.com)</div>
     </div>
   </main>
 
   <!-- Modal API Developer -->
   <div class="modal-backdrop" id="api-modal">
     <div class="modal">
-      <h2>Cấu hình Grok API Key (xAI)</h2>
-      <p>Nhập API key thật bắt đầu bằng <code>xai-...</code> từ <strong>console.x.ai</strong>. Key chỉ được lưu cục bộ trên trình duyệt của bạn.</p>
-      <input type="password" id="api-key-input" placeholder="Dán Grok API Key (xai-...)" />
+      <h2>Cấu hình Groq API Key</h2>
+      <p>Nhập API key thật bắt đầu bằng <code>gsk_...</code> từ <strong>console.groq.com</strong>. Key chỉ được lưu cục bộ trên trình duyệt của bạn.</p>
+      <input type="password" id="api-key-input" placeholder="Dán Groq API Key (gsk_...)" />
       <div id="key-status"></div>
       <div class="modal-row">
         <button class="modal-btn" onclick="generateMockKey()">Tạo Key mẫu</button>
-        <button class="modal-btn" onclick="testGrokKey()">Kiểm tra Key</button>
+        <button class="modal-btn" onclick="testGroqKey()">Kiểm tra Key</button>
       </div>
       <div class="modal-row">
         <button class="modal-btn primary" onclick="saveAndCloseModal()">Lưu &amp; Đóng</button>
@@ -544,7 +545,7 @@
     let currentChatId = null;
 
     function updateKeyBadge() {
-      const k = (localStorage.getItem('grok_api_key') || '').trim();
+      const k = (localStorage.getItem('groq_api_key') || '').trim();
       if (k) {
         statusDot.classList.add('ok');
         statusLabel.textContent = 'Đã lưu key';
@@ -556,29 +557,29 @@
     updateKeyBadge();
 
     function openApiModal() {
-      apiKeyInput.value = localStorage.getItem('grok_api_key') || '';
+      apiKeyInput.value = localStorage.getItem('groq_api_key') || '';
       keyStatus.textContent = '';
       document.getElementById('api-modal').classList.add('open');
     }
     function saveAndCloseModal() {
-      localStorage.setItem('grok_api_key', apiKeyInput.value.trim());
+      localStorage.setItem('groq_api_key', apiKeyInput.value.trim());
       updateKeyBadge();
       document.getElementById('api-modal').classList.remove('open');
     }
 
     function generateMockKey() {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-      const arr = new Uint32Array(48);
+      const arr = new Uint32Array(52);
       crypto.getRandomValues(arr);
       let s = '';
       for (let i = 0; i < arr.length; i++) s += chars[arr[i] % chars.length];
       apiKeyInput.type = 'text';
-      apiKeyInput.value = 'xai-' + s;
+      apiKeyInput.value = 'gsk_' + s;
       keyStatus.style.color = '#facc15';
       keyStatus.textContent = 'Đã sinh key mẫu (chỉ dùng để test giao diện).';
     }
 
-    async function testGrokKey() {
+    async function testGroqKey() {
       const key = apiKeyInput.value.trim();
       if (!key) {
         keyStatus.style.color = '#f87171';
@@ -588,12 +589,12 @@
       keyStatus.style.color = '#94a3b8';
       keyStatus.textContent = 'Đang kiểm tra kết nối...';
       try {
-        const res = await fetch('https://api.x.ai/v1/models', {
+        const res = await fetch('https://api.groq.com/openai/v1/models', {
           headers: { 'Authorization': `Bearer ${key}` }
         });
         if (res.ok) {
           keyStatus.style.color = '#4ade80';
-          keyStatus.textContent = 'Key Grok hợp lệ!';
+          keyStatus.textContent = 'Key Groq hợp lệ!';
         } else {
           keyStatus.style.color = '#f87171';
           keyStatus.textContent = 'Key không hợp lệ hoặc đã hết hạn.';
@@ -661,7 +662,7 @@
       const div = document.createElement('div');
       div.className = `msg ${role}`;
       if (role === 'ai') {
-        div.innerHTML = `<div class="sender">DARK GAMMING (Grok)</div><div class="content">${marked.parse(text)}</div>`;
+        div.innerHTML = `<div class="sender">DARK GAMMING (Groq)</div><div class="content">${marked.parse(text)}</div>`;
       } else {
         div.textContent = text;
       }
@@ -682,7 +683,7 @@
       const text = promptEl.value.trim();
       if (!text) return;
 
-      const apiKey = (localStorage.getItem('grok_api_key') || '').trim();
+      const apiKey = (localStorage.getItem('groq_api_key') || '').trim();
       if (!apiKey) {
         openApiModal();
         return;
@@ -710,7 +711,7 @@
       const model = document.getElementById('model-select').value;
 
       try {
-        const res = await fetch('https://api.x.ai/v1/chat/completions', {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -730,7 +731,7 @@
         chat.messages.push({ role: 'assistant', content: reply });
         saveChats();
       } catch (err) {
-        loadingDiv.querySelector('.content').innerHTML = `<span style="color:#f87171;">Lỗi kết nối Grok API: ${err.message}</span>`;
+        loadingDiv.querySelector('.content').innerHTML = `<span style="color:#f87171;">Lỗi kết nối Groq API: ${err.message}</span>`;
       }
     }
 
