@@ -152,32 +152,39 @@
       min-width: 0;
     }
 
-    /* Top bar */
+    /* Top bar tối ưu cho cả PC & điện thoại */
     .topbar {
-      height: 58px;
+      min-height: 58px;
       border-bottom: 1px solid var(--border);
-      background: rgba(14, 17, 24, 0.85);
-      padding: 0 18px;
+      background: rgba(14, 17, 24, 0.9);
+      padding: 8px 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .topbar-left, .topbar-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
     }
+    .topbar-left { flex: 1; }
     select, .top-btn {
       background: var(--bg-card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 7px 10px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       outline: none;
       cursor: pointer;
-      max-width: 260px;
+    }
+    select {
+      max-width: 100%;
+      min-width: 0;
+      text-overflow: ellipsis;
     }
     select:focus, .top-btn:hover { border-color: var(--accent); }
     .top-btn.accent {
@@ -185,13 +192,14 @@
       border-color: rgba(0, 240, 255, 0.35);
       color: var(--accent);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     /* Vùng chat & màn hình chào */
     .chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 20px;
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
     }
@@ -205,12 +213,12 @@
       max-width: 520px;
     }
     .welcome h1 {
-      font-size: 1.9rem;
+      font-size: 1.8rem;
       font-weight: 800;
       letter-spacing: 0.6px;
     }
     .welcome h1 span { color: var(--accent); }
-    .welcome p { color: var(--muted); font-size: 0.96rem; line-height: 1.5; }
+    .welcome p { color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
 
     /* Logo SVG động */
     .logo-box {
@@ -254,15 +262,15 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
     .msg {
-      padding: 14px 18px;
+      padding: 13px 15px;
       border-radius: 14px;
       line-height: 1.65;
-      max-width: 85%;
+      max-width: 92%;
       word-wrap: break-word;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
     }
     .msg.user {
       align-self: flex-end;
@@ -273,28 +281,75 @@
       align-self: flex-start;
       background: var(--bg-card);
       border: 1px solid var(--border);
+      width: 100%;
+      max-width: 100%;
+    }
+    .msg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
     }
     .msg.ai .sender {
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--accent);
-      margin-bottom: 6px;
+    }
+    .copy-btn {
+      background: #0d111a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .copy-btn.copied {
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+
+    /* Khối code có thanh header + nút sao chép */
+    .code-wrapper {
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #07090e;
+    }
+    .code-header {
+      background: #0f131d;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .msg.ai pre {
       background: #07090e;
       padding: 12px;
-      border-radius: 8px;
       overflow-x: auto;
-      margin: 10px 0;
-      border: 1px solid var(--border);
+      margin: 0;
     }
-    .msg.ai code { font-family: Consolas, monospace; color: #7dd3fc; }
+    .msg.ai code { font-family: Consolas, monospace; color: #7dd3fc; font-size: 0.86rem; }
     .msg.ai p { margin-bottom: 8px; }
     .msg.ai p:last-child { margin-bottom: 0; }
 
     /* Thanh nhập tin nhắn phía dưới */
     .composer-wrap {
-      padding: 12px 20px 18px;
+      padding: 10px 14px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -362,7 +417,7 @@
       transition: 0.2s;
     }
     .send-btn:hover { opacity: 0.9; transform: scale(1.04); }
-    .hint { font-size: 0.74rem; color: var(--muted); }
+    .hint { font-size: 0.72rem; color: var(--muted); text-align: center; }
 
     /* Modal quản lý Groq API Key */
     .modal-backdrop {
@@ -419,6 +474,7 @@
 
     @media (max-width: 720px) {
       .sidebar { display: none; }
+      .topbar-right .top-btn:not(.accent) { display: none; }
     }
   </style>
 </head>
@@ -451,15 +507,15 @@
       <div class="topbar-left">
         <select id="model-select" title="Chọn Model trên Groq">
           <optgroup label="Reasoning / Function Calling">
-            <option value="qwen/qwen3.8-27b">Qwen 3.8 27B (qwen/qwen3.8-27b)</option>
-            <option value="openai/gpt-oss-120b">GPT OSS 120B (openai/gpt-oss-120b)</option>
-            <option value="openai/gpt-oss-20b">GPT OSS 20B (openai/gpt-oss-20b)</option>
+            <option value="qwen/qwen3.8-27b">Qwen 3.8 27B</option>
+            <option value="openai/gpt-oss-120b">GPT OSS 120B</option>
+            <option value="openai/gpt-oss-20b">GPT OSS 20B</option>
           </optgroup>
         </select>
         <button class="top-btn" onclick="fetchGroqModels(null, true)" title="Lấy danh sách model thật từ Groq API">Tải Model</button>
       </div>
       <div class="topbar-right">
-        <button class="top-btn accent" onclick="openApiModal()">Groq API Key</button>
+        <button class="top-btn accent" onclick="openApiModal()">API Key</button>
         <button class="top-btn" onclick="clearAllHistory()">Xóa lịch sử</button>
       </div>
     </header>
@@ -483,7 +539,7 @@
           <button class="send-btn" onclick="sendMessage()" title="Gửi tin nhắn">➤</button>
         </div>
       </div>
-      <div class="hint">Shift + Enter để xuống dòng • Kết nối trực tiếp Groq API (api.groq.com)</div>
+      <div class="hint">Shift + Enter để xuống dòng • Kết nối trực tiếp Groq API</div>
     </div>
   </main>
 
@@ -505,7 +561,6 @@
   </div>
 
   <script>
-    // Render logo SVG động dùng chung cho sidebar và màn hình chào
     const logoSvg = (size) => `
       <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g class="bh-disk">
@@ -547,6 +602,61 @@
     let chats = JSON.parse(localStorage.getItem('dg_chats') || '[]');
     let currentChatId = null;
 
+    // Hàm sao chép chung (hoạt động tốt cả trên trình duyệt điện thoại)
+    async function copyToClipboard(text, btn, defaultLabel = 'Sao chép') {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (btn) {
+        btn.textContent = '✓ Đã chép';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+          btn.classList.remove('copied');
+        }, 1800);
+      }
+    }
+
+    // Tự động gắn thanh tiêu đề + nút Sao chép vào mọi khối <pre><code>
+    function enhanceCodeBlocks(container) {
+      container.querySelectorAll('pre').forEach(pre => {
+        if (pre.parentElement.classList.contains('code-wrapper')) return;
+        const codeEl = pre.querySelector('code');
+        let lang = 'code';
+        if (codeEl && codeEl.className) {
+          const match = codeEl.className.match(/language-([\w-]+)/);
+          if (match) lang = match[1];
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-wrapper';
+
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        header.innerHTML = `<span>${lang}</span>`;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Sao chép';
+        copyBtn.onclick = () => copyToClipboard(codeEl ? codeEl.innerText : pre.innerText, copyBtn, 'Sao chép');
+
+        header.appendChild(copyBtn);
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+      });
+    }
+
     function updateKeyBadge() {
       const k = (localStorage.getItem('groq_api_key') || '').trim();
       if (k) {
@@ -582,7 +692,6 @@
       keyStatus.textContent = 'Đã sinh key mẫu (chỉ dùng để test giao diện).';
     }
 
-    // Lấy danh sách model thực tế từ Groq API và đổ vào ô chọn model
     async function fetchGroqModels(customKey = null, notifyAlert = false) {
       const key = (customKey ?? localStorage.getItem('groq_api_key') ?? '').trim();
       if (!key) {
@@ -593,9 +702,7 @@
         const res = await fetch('https://api.groq.com/openai/v1/models', {
           headers: { 'Authorization': `Bearer ${key}` }
         });
-        if (!res.ok) {
-          return { ok: false, reason: 'Key không hợp lệ hoặc đã hết hạn.' };
-        }
+        if (!res.ok) return { ok: false, reason: 'Key không hợp lệ hoặc đã hết hạn.' };
         const data = await res.json();
         const models = (data.data || []).map(m => m.id).filter(Boolean).sort();
         if (models.length > 0) {
@@ -617,7 +724,7 @@
           }
         }
         return { ok: true, count: models.length };
-      } catch (e) {
+      } catch {
         return { ok: false, reason: 'Lỗi mạng hoặc CORS.' };
       }
     }
@@ -700,7 +807,18 @@
       const div = document.createElement('div');
       div.className = `msg ${role}`;
       if (role === 'ai') {
-        div.innerHTML = `<div class="sender">DARK GAMMING (Groq)</div><div class="content">${marked.parse(text)}</div>`;
+        div.innerHTML = `
+          <div class="msg-header">
+            <span class="sender">DARK GAMMING (Groq)</span>
+            <button type="button" class="copy-btn msg-copy-btn">Chép tất cả</button>
+          </div>
+          <div class="content">${marked.parse(text)}</div>
+        `;
+        const contentEl = div.querySelector('.content');
+        div.querySelector('.msg-copy-btn').onclick = (e) => {
+          copyToClipboard(contentEl.innerText, e.target, 'Chép tất cả');
+        };
+        enhanceCodeBlocks(contentEl);
       } else {
         div.textContent = text;
       }
@@ -765,7 +883,12 @@
         if (!res.ok) throw new Error(data.error?.message || `Lỗi HTTP ${res.status}`);
 
         const reply = data.choices[0].message.content;
-        loadingDiv.querySelector('.content').innerHTML = marked.parse(reply);
+        const contentEl = loadingDiv.querySelector('.content');
+        contentEl.innerHTML = marked.parse(reply);
+        enhanceCodeBlocks(contentEl);
+        loadingDiv.querySelector('.msg-copy-btn').onclick = (e) => {
+          copyToClipboard(reply, e.target, 'Chép tất cả');
+        };
         chat.messages.push({ role: 'assistant', content: reply });
         saveChats();
       } catch (err) {
