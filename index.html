@@ -196,6 +196,13 @@
       font-weight: 600;
       white-space: nowrap;
     }
+    .top-btn.purple {
+      background: rgba(124, 58, 237, 0.16);
+      border-color: rgba(124, 58, 237, 0.45);
+      color: #c4b5fd;
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
     /* Vùng chat & màn hình chào */
     .chat-container {
@@ -433,7 +440,7 @@
     .send-btn:hover { opacity: 0.9; transform: scale(1.04); }
     .hint { font-size: 0.72rem; color: var(--muted); text-align: center; }
 
-    /* Modal quản lý Groq API Key */
+    /* Modal quản lý Groq API Key & Dữ liệu AI */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -450,7 +457,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -458,7 +465,7 @@
     }
     .modal h2 { font-size: 1.1rem; color: var(--accent); }
     .modal p { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
-    .modal input {
+    .modal input, .modal textarea {
       width: 100%;
       background: var(--bg-main);
       border: 1px solid var(--border);
@@ -466,8 +473,14 @@
       padding: 10px 12px;
       border-radius: 8px;
       outline: none;
+      font-size: 0.88rem;
     }
-    .modal input:focus { border-color: var(--accent); }
+    .modal textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .modal input:focus, .modal textarea:focus { border-color: var(--accent); }
     .modal-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .modal-btn {
       flex: 1;
@@ -484,11 +497,11 @@
       color: #05080d;
       border: none;
     }
-    #key-status { font-size: 0.82rem; min-height: 18px; }
+    #key-status, #data-status { font-size: 0.82rem; min-height: 18px; }
 
     @media (max-width: 720px) {
       .sidebar { display: none; }
-      .topbar-right .top-btn:not(.accent) { display: none; }
+      .topbar-right .hide-mobile { display: none; }
     }
   </style>
 </head>
@@ -503,6 +516,7 @@
 
     <button class="btn-new-chat" onclick="newChat()">+ Cuộc trò chuyện mới</button>
     <button class="sidebar-btn" onclick="openApiModal()">&lt;/&gt; API Developer</button>
+    <button class="sidebar-btn" onclick="openDataModal()">&#128218; Dữ liệu / Prompt</button>
 
     <div class="history-title">Lịch sử trò chuyện</div>
     <div class="history-list" id="history-list">
@@ -529,8 +543,9 @@
         <button class="top-btn" onclick="fetchGroqModels(null, true)" title="Lấy danh sách model thật từ Groq API">Tải Model</button>
       </div>
       <div class="topbar-right">
+        <button class="top-btn purple" onclick="openDataModal()">Dữ liệu AI</button>
         <button class="top-btn accent" onclick="openApiModal()">API Key</button>
-        <button class="top-btn" onclick="clearAllHistory()">Xóa lịch sử</button>
+        <button class="top-btn hide-mobile" onclick="clearAllHistory()">Xóa lịch sử</button>
       </div>
     </header>
 
@@ -538,7 +553,7 @@
       <div class="welcome" id="welcome-screen">
         <div class="logo-box lg" id="logo-lg"></div>
         <h1><span>DARK GAMMING</span> Ready</h1>
-        <p>Trợ lý AI tốc độ cao chạy trên nền tảng Groq. Hãy bắt đầu trò chuyện hoặc mở mục API Developer để nhập API key.</p>
+        <p>Trợ lý AI tốc độ cao chạy trên nền tảng Groq. Hãy bắt đầu trò chuyện hoặc bấm "Dữ liệu AI" để nhập thông tin riêng cho AI ghi nhớ.</p>
       </div>
       <div class="messages" id="messages"></div>
     </section>
@@ -574,6 +589,20 @@
     </div>
   </div>
 
+  <!-- Modal Dữ liệu AI / System Prompt -->
+  <div class="modal-backdrop" id="data-modal">
+    <div class="modal">
+      <h2>Dữ liệu riêng / System Prompt</h2>
+      <p>Nhập thông tin, quy tắc, hoặc kiến thức bạn muốn AI luôn ghi nhớ (sẽ tự động gửi kèm ở mỗi tin nhắn).</p>
+      <textarea id="custom-prompt-input" placeholder="Ví dụ:&#10;- Game mình đang làm: game bắn máy bay bằng Python + Pygame.&#10;- Khi viết code Python: luôn chú thích tiếng Việt và tối ưu cho màn hình dọc 480x800."></textarea>
+      <div id="data-status"></div>
+      <div class="modal-row">
+        <button class="modal-btn" onclick="clearCustomData()">Xóa trắng</button>
+        <button class="modal-btn primary" onclick="saveCustomData()">Lưu &amp; Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const logoSvg = (size) => `
       <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -603,7 +632,9 @@
     document.getElementById('logo-lg').innerHTML = logoSvg(66);
 
     const apiKeyInput = document.getElementById('api-key-input');
+    const customPromptInput = document.getElementById('custom-prompt-input');
     const keyStatus = document.getElementById('key-status');
+    const dataStatus = document.getElementById('data-status');
     const statusDot = document.getElementById('status-dot');
     const statusLabel = document.getElementById('status-label');
     const promptEl = document.getElementById('prompt');
@@ -615,6 +646,30 @@
     let agentMode = false;
     let chats = JSON.parse(localStorage.getItem('dg_chats') || '[]');
     let currentChatId = null;
+
+    function buildSystemPrompt() {
+      const base = agentMode
+        ? 'Bạn là trợ lý AI chuyên sâu (chế độ Agent) của DARK GAMMING. Hãy suy luận từng bước và trả lời chi tiết bằng tiếng Việt.'
+        : 'Bạn là trợ lý AI của DARK GAMMING. Trả lời rõ ràng, ngắn gọn, chính xác bằng tiếng Việt.';
+      const custom = (localStorage.getItem('dg_custom_prompt') || '').trim();
+      return custom ? `${base}\n\nDữ liệu & quy tắc riêng cần luôn tuân thủ:\n${custom}` : base;
+    }
+
+    function openDataModal() {
+      customPromptInput.value = localStorage.getItem('dg_custom_prompt') || '';
+      dataStatus.textContent = '';
+      document.getElementById('data-modal').classList.add('open');
+    }
+    function saveCustomData() {
+      localStorage.setItem('dg_custom_prompt', customPromptInput.value.trim());
+      document.getElementById('data-modal').classList.remove('open');
+    }
+    function clearCustomData() {
+      customPromptInput.value = '';
+      localStorage.removeItem('dg_custom_prompt');
+      dataStatus.style.color = '#94a3b8';
+      dataStatus.textContent = 'Đã xóa dữ liệu riêng.';
+    }
 
     async function copyToClipboard(text, btn, defaultLabel = 'Sao chép') {
       try {
@@ -640,7 +695,6 @@
       }
     }
 
-    // Tô màu cú pháp + gắn nút Sao chép cho mọi khối code
     function enhanceCodeBlocks(container) {
       container.querySelectorAll('pre').forEach(pre => {
         if (pre.parentElement.classList.contains('code-wrapper')) return;
@@ -866,13 +920,10 @@
 
       if (!currentChatId) {
         currentChatId = Date.now().toString();
-        const sysPrompt = agentMode
-          ? 'Bạn là trợ lý AI chuyên sâu (chế độ Agent) của DARK GAMMING. Hãy suy luận từng bước và trả lời chi tiết bằng tiếng Việt.'
-          : 'Bạn là trợ lý AI của DARK GAMMING. Trả lời rõ ràng, ngắn gọn, chính xác bằng tiếng Việt.';
         chats.unshift({
           id: currentChatId,
           title: text.slice(0, 32),
-          messages: [{ role: 'system', content: sysPrompt }]
+          messages: []
         });
       }
 
@@ -885,6 +936,12 @@
       const loadingDiv = appendMessageUI('ai', '_Đang suy nghĩ..._');
       const model = modelSelect.value;
 
+      // Luôn lấy System Prompt + Dữ liệu riêng mới nhất gửi kèm
+      const requestMessages = [
+        { role: 'system', content: buildSystemPrompt() },
+        ...chat.messages.filter(m => m.role !== 'system')
+      ];
+
       try {
         const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
@@ -894,7 +951,7 @@
           },
           body: JSON.stringify({
             model: model,
-            messages: chat.messages,
+            messages: requestMessages,
             temperature: 0.7
           })
         });
