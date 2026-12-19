@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DARK GAMMING – Groq AI</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
   <style>
     :root {
       --bg-main: #090b10;
@@ -317,16 +319,16 @@
       color: #4ade80;
     }
 
-    /* Khối code có thanh header + nút sao chép */
+    /* Khối code có thanh header + nút sao chép + tô màu highlight.js */
     .code-wrapper {
       margin: 12px 0;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      background: #07090e;
+      background: #282c34;
     }
     .code-header {
-      background: #0f131d;
+      background: #181c26;
       border-bottom: 1px solid var(--border);
       padding: 6px 12px;
       display: flex;
@@ -338,12 +340,24 @@
       letter-spacing: 0.5px;
     }
     .msg.ai pre {
-      background: #07090e;
-      padding: 12px;
+      background: #282c34;
+      padding: 0;
       overflow-x: auto;
       margin: 0;
     }
-    .msg.ai code { font-family: Consolas, monospace; color: #7dd3fc; font-size: 0.86rem; }
+    .msg.ai pre code.hljs {
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      background: transparent;
+    }
+    .msg.ai :not(pre) > code {
+      font-family: Consolas, monospace;
+      color: #7dd3fc;
+      background: rgba(125, 211, 252, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
     .msg.ai p { margin-bottom: 8px; }
     .msg.ai p:last-child { margin-bottom: 0; }
 
@@ -602,7 +616,6 @@
     let chats = JSON.parse(localStorage.getItem('dg_chats') || '[]');
     let currentChatId = null;
 
-    // Hàm sao chép chung (hoạt động tốt cả trên trình duyệt điện thoại)
     async function copyToClipboard(text, btn, defaultLabel = 'Sao chép') {
       try {
         await navigator.clipboard.writeText(text);
@@ -627,15 +640,21 @@
       }
     }
 
-    // Tự động gắn thanh tiêu đề + nút Sao chép vào mọi khối <pre><code>
+    // Tô màu cú pháp + gắn nút Sao chép cho mọi khối code
     function enhanceCodeBlocks(container) {
       container.querySelectorAll('pre').forEach(pre => {
         if (pre.parentElement.classList.contains('code-wrapper')) return;
         const codeEl = pre.querySelector('code');
         let lang = 'code';
         if (codeEl && codeEl.className) {
-          const match = codeEl.className.match(/language-([\w-]+)/);
+          const match = codeEl.className.match(/(?:language-|lang-)([\w-]+)/);
           if (match) lang = match[1];
+        }
+        if (codeEl && typeof hljs !== 'undefined') {
+          hljs.highlightElement(codeEl);
+          if (lang === 'code' && codeEl.result && codeEl.result.language) {
+            lang = codeEl.result.language;
+          }
         }
         const wrapper = document.createElement('div');
         wrapper.className = 'code-wrapper';
